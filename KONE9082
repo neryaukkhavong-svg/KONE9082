@@ -1,0 +1,162 @@
+-- KONE_5082 GUI Script (4 Functions)
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- ลบ GUI เก่าหากมีอยู่แล้ว
+if playerGui:FindFirstChild("KONE_5082_GUI") then
+	playerGui.KONE_5082_GUI:Destroy()
+end
+
+-- สร้าง ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "KONE_5082_GUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- กรอบหลัก (Main Frame)
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 290, 0, 265)
+mainFrame.Position = UDim2.new(0.5, -145, 0.5, -132)
+mainFrame.BackgroundColor3 = Color3.fromRGB(22, 24, 30)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 10)
+mainCorner.Parent = mainFrame
+
+-- หัวข้อชื่อสคริปต์
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Name = "TitleLabel"
+titleLabel.Size = UDim2.new(1, -45, 0, 40)
+titleLabel.Position = UDim2.new(0, 14, 0, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "KONE_5082"
+titleLabel.TextColor3 = Color3.fromRGB(255, 215, 0)
+titleLabel.TextSize = 18
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.Parent = mainFrame
+
+-- ปุ่มพับ/เปิดเมนู
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Name = "ToggleBtn"
+toggleBtn.Size = UDim2.new(0, 28, 0, 28)
+toggleBtn.Position = UDim2.new(1, -36, 0, 6)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(45, 48, 58)
+toggleBtn.Text = "-"
+toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleBtn.TextSize = 18
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.Parent = mainFrame
+
+local toggleCorner = Instance.new("UICorner")
+toggleCorner.CornerRadius = UDim.new(0, 6)
+toggleCorner.Parent = toggleBtn
+
+-- พื้นที่ใส่ปุ่มฟังก์ชันทั้ง 4
+local container = Instance.new("Frame")
+container.Name = "Container"
+container.Size = UDim2.new(1, -24, 1, -52)
+container.Position = UDim2.new(0, 12, 0, 44)
+container.BackgroundTransparency = 1
+container.Parent = mainFrame
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 8)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.Parent = container
+
+-- ตัวแปรเก็บสถานะ เปิด/ปิด ของแต่ละฟังก์ชัน
+local states = {
+	autoFarm = false,
+	findFruit = false,
+	collectChest = false,
+	fly = false
+}
+
+-- ฟังก์ชันสร้างปุ่มแบบสลับสถานะ (Toggle)
+local function createToggleButton(order, baseText, stateKey, onToggle)
+	local btn = Instance.new("TextButton")
+	btn.Name = "FuncButton_" .. order
+	btn.LayoutOrder = order
+	btn.Size = UDim2.new(1, 0, 0, 42)
+	btn.BackgroundColor3 = Color3.fromRGB(38, 42, 52)
+	btn.Text = baseText .. " : ปิด"
+	btn.TextColor3 = Color3.fromRGB(235, 235, 235)
+	btn.TextSize = 15
+	btn.Font = Enum.Font.GothamSemibold
+	btn.Parent = container
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 8)
+	corner.Parent = btn
+
+	btn.MouseButton1Click:Connect(function()
+		states[stateKey] = not states[stateKey]
+		if states[stateKey] then
+			btn.Text = baseText .. " : เปิด"
+			btn.BackgroundColor3 = Color3.fromRGB(46, 139, 87) -- สีเขียวเมื่อเปิด
+		else
+			btn.Text = baseText .. " : ปิด"
+			btn.BackgroundColor3 = Color3.fromRGB(38, 42, 52) -- สีเทาเข้มเมื่อปิด
+		end
+		pcall(onToggle, states[stateKey])
+	end)
+end
+
+-- ==================== 4 ฟังก์ชัน ====================
+
+-- 1. ฟามเลเวลไว🐺
+createToggleButton(1, "ฟามเลเวลไว🐺", "autoFarm", function(isEnabled)
+	if isEnabled then
+		print("[KONE_5082] เปิดระบบ: ฟามเลเวลไว")
+		-- ใส่โค้ดเชื่อมต่อ RemoteEvent สำหรับระบบเควสต์/โจมตีมอนสเตอร์ในเกมของคุณที่นี่
+	else
+		print("[KONE_5082] ปิดระบบ: ฟามเลเวลไว")
+	end
+end)
+
+-- 2. หาผลละไม้🍎
+createToggleButton(2, "หาผลละไม้🍎", "findFruit", function(isEnabled)
+	if isEnabled then
+		print("[KONE_5082] เปิดระบบ: หาผลละไม้")
+		-- ตัวอย่าง: ค้นหาอ็อบเจกต์ใน Folder ชื่อ "SpawnedFruits" ใน Workspace ของเกมคุณ
+		local fruitsFolder = workspace:FindFirstChild("SpawnedFruits")
+		if fruitsFolder then
+			for _, item in ipairs(fruitsFolder:GetChildren()) do
+				print("พบผลไม้ในแมพ:", item.Name)
+			end
+		end
+	else
+		print("[KONE_5082] ปิดระบบ: หาผลละไม้")
+	end
+end)
+
+-- 3. เก็บหีบสมบัต🤑
+createToggleButton(3, "เก็บหีบสมบัต🤑", "collectChest", function(isEnabled)
+	if isEnabled then
+		print("[KONE_5082] เปิดระบบ: เก็บหีบสมบัต")
+		-- ใส่โค้ดเชื่อมต่อระบบเก็บไอเทมหรือกล่องสมบัติที่สร้างไว้ในเกมของคุณที่นี่
+	else
+		print("[KONE_5082] ปิดระบบ: เก็บหีบสมบัต")
+	end
+end)
+
+-- 4. บินได้👩‍🚀 (ระบบการบินพื้นฐานสำหรับทดสอบในเกมของตัวเอง)
+local flyConnection
+local bodyVelocity
+local bodyGyro
+
+createToggleButton(4, "บินได้👩‍🚀", "fly", function(isEnabled)
+	local character = player.Character
+	local rootPart = character and character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character and character:FindFirstChildOfCla
